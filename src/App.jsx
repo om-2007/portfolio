@@ -1,5 +1,6 @@
 import { useState, useCallback, useEffect } from 'react'
 import Background3D from './components/Background3D'
+import CursorTrail from './components/CursorTrail'
 import SocialSidebar from './components/SocialSidebar'
 import GradientOrbs from './components/GradientOrbs'
 import Hero from './components/Hero'
@@ -40,11 +41,12 @@ function App() {
     ]
 
     return (
-        <>
-            <Background3D />
-            <SocialSidebar />
-            <GradientOrbs />
-            <div className="content">
+            <>
+                <Background3D />
+                <CursorTrail />
+                <SocialSidebar />
+                <GradientOrbs />
+                <div className="content">
                 <nav className={`navbar${mobileOpen ? ' mobile-open' : ''}`}>
                     <span className="logo">OK</span>
                     <button
