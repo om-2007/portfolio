@@ -13,7 +13,7 @@ ABOUT OM:
 - Built BlueV2, Blue-Studio, Blue Portal — ecosystem of AI and full-stack projects
 - Final-year BTech CSE (specialization in AI) at PVPIT
 - Full-stack: TypeScript, Python, PyTorch, React/Next.js, Node.js, Tailwind CSS
-- This portfolio has a Games hub (nav -> Games) with nine mini-games Om built: Hope Runner (endless runner), Flappy Hope, Paper Snake, Whack-a-Hope, Brick Breaker, Memory Match, Bullseye Hope (archery), Hope Blaster (arena shooter), and Hope Racer (endless driver)
+- This portfolio has a Games hub (nav -> Games) with ten mini-games Om built: Hope Runner (endless runner), Hope Dash 3D (real-time 3D endless runner in Three.js), Flappy Hope, Paper Snake, Whack-a-Hope, Brick Breaker, Memory Match, Bullseye Hope (archery), Hope Blaster (arena shooter), and Hope Racer (endless driver)
 
 CONTACT:
 - Email: omnileshkarande@gmail.com

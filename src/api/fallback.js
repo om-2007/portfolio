@@ -21,7 +21,7 @@ export function localReply(text) {
         return `You can reach Om at ${EMAIL}, on LinkedIn at ${LINKEDIN}, or on GitHub at ${GITHUB}.`
     }
     if (t.includes('game') || t.includes('play') || t.includes('runner')) {
-        return `There's a whole arcade on this site — the Games section (nav up top) has nine games: Hope Runner, Flappy Hope, Paper Snake, Whack-a-Hope, Brick Breaker, Memory Match, Bullseye Hope (archery), Hope Blaster (arena shooter), and Hope Racer. Best scores are saved on your device.`
+        return `There's a whole arcade on this site — the Games section (nav up top) has ten games: Hope Runner, Hope Dash 3D (the real-time 3D runner), Flappy Hope, Paper Snake, Whack-a-Hope, Brick Breaker, Memory Match, Bullseye Hope (archery), Hope Blaster (arena shooter), and Hope Racer. Best scores are saved on your device.`
     }
     if (t.includes('bluev2') || t.includes('blue v2')) {
         return `BlueV2 is the next-gen version of the Blue LLM project — expanded architecture, an improved training pipeline, and an enhanced web interface. It's open-source on GitHub under om-2007.`

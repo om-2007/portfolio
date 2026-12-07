@@ -8,6 +8,7 @@ import MemoryMatch from './MemoryMatch'
 import ArcheryRange from './ArcheryRange'
 import HopeBlaster from './HopeBlaster'
 import HopeRacer from './HopeRacer'
+import HopeDash3D from './HopeDash3D'
 import { GAMES, COMING_SOON } from './gamesData'
 import { readBest } from './sound'
 
@@ -225,6 +226,35 @@ function Preview({ kind }) {
             </svg>
         )
     }
+    if (kind === 'dash3d') {
+        return (
+            <svg viewBox="0 0 320 180" className="hub-preview-svg" role="img" aria-label="Hope Dash 3D preview">
+                <rect width="320" height="180" fill="#f7efdb" />
+                <circle cx="274" cy="36" r="16" fill={ACCENT} stroke={INK} strokeWidth="2" />
+                <rect x="0" y="138" width="320" height="42" fill={PAPER_2} />
+                <rect x="8" y="96" width="26" height="44" fill={SKYLINE} />
+                <rect x="40" y="110" width="20" height="30" fill={SKYLINE} />
+                <rect x="262" y="102" width="24" height="38" fill={SKYLINE} />
+                <rect x="292" y="86" width="20" height="54" fill={SKYLINE} />
+                <polygon points="126,180 149,72 171,72 194,180" fill="#26231d" />
+                <polygon points="157,168 163,168 161,150 159,150" fill={PAPER} />
+                <polygon points="158,134 162,134 161,122 159,122" fill={PAPER} />
+                <polygon points="166,168 172,168 168,150 164,150" fill={PAPER} />
+                <polygon points="166,134 169,134 167,122 165,122" fill={PAPER} />
+                <rect x="108" y="104" width="20" height="16" rx="2" fill="#221f19" stroke={INK} strokeWidth="1.6" />
+                <rect x="108" y="111" width="20" height="4" fill={ACCENT} />
+                <rect x="192" y="86" width="34" height="8" rx="2" fill={PAPER_CARD} stroke={INK} strokeWidth="1.6" />
+                <rect x="192" y="89" width="34" height="3" fill={ACCENT} />
+                <line x1="196" y1="94" x2="196" y2="106" stroke={INK} strokeWidth="3" />
+                <line x1="222" y1="94" x2="222" y2="106" stroke={INK} strokeWidth="3" />
+                <g transform="translate(238,112) rotate(12)">
+                    <rect x="-7" y="-10" width="14" height="19" rx="2" fill={PAPER_CARD} stroke={INK} strokeWidth="1.5" />
+                    <polygon points="3,-10 7,-6 3,-6" fill={ACCENT} />
+                </g>
+                <MiniHope x={160} y={140} s={0.6} />
+            </svg>
+        )
+    }
     if (kind === 'breakout') {
         return (
             <svg viewBox="0 0 320 180" className="hub-preview-svg" role="img" aria-label="Brick Breaker preview">
@@ -352,6 +382,7 @@ const GAME_COMPONENTS = {
     'archery': <ArcheryRange />,
     'hope-blaster': <HopeBlaster />,
     'hope-racer': <HopeRacer />,
+    'hope-dash-3d': <HopeDash3D />,
 }
 
 export function GamePage({ slug }) {

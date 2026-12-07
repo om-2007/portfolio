@@ -9,6 +9,15 @@ export const GAMES = [
         preview: 'runner',
     },
     {
+        slug: 'hope-dash-3d',
+        title: 'Hope Dash 3D',
+        genre: 'Arcade',
+        pitch: 'A real-time 3D endless runner: Hope sprints down a foggy paper skyline in three.js. Switch lanes, jump crates, slide under signs, and chase pages as speed climbs.',
+        controls: '← → switch lane · ↑ / Space jump · ↓ slide · swipe on touch',
+        bestKey: 'hope-dash-3d-best',
+        preview: 'dash3d',
+    },
+    {
         slug: 'flappy-hope',
         title: 'Flappy Hope',
         genre: 'Arcade',
