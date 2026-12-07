@@ -342,6 +342,7 @@ export default function FlappyHope() {
                 role="application"
                 aria-label="Flappy Hope game. Press Space, W or the up arrow, or tap, to flap."
                 onPointerDown={onFramePointerDown}
+                onClick={onFramePointerDown}
             >
                 <canvas ref={canvasRef} className="game-canvas" aria-hidden="true" />
                 {phase === 'idle' && (

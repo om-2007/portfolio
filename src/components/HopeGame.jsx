@@ -768,6 +768,7 @@ export default function HopeGame({ standalone = false }) {
                         role="application"
                         aria-label="Hope Runner game. Press Space, W or the up arrow to jump, twice for a double jump. P pauses."
                         onPointerDown={onFramePointerDown}
+                        onClick={onFramePointerDown}
                     >
                         <canvas ref={canvasRef} className="game-canvas" aria-hidden="true" />
                         {phase === 'idle' && (

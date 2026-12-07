@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, useCallback } from 'react'
 import { makeTone, rand, clamp, readBest, writeBest } from './sound'
 import FullscreenButton from './FullscreenButton'
-import { INK, ACCENT, ACCENT_DARK, PAPER_2 } from './hopeDraw'
+import { INK, ACCENT, ACCENT_DARK, PAPER_2, PAPER_CARD } from './hopeDraw'
 
 /* Brick Breaker — paddle, ball, ink bricks in waves. */
 
@@ -136,6 +136,14 @@ export default function BrickBreaker() {
             g.t += dtF * 0.05
 
             if (ph === 'playing') {
+                /* safety net: never lose the ball to NaN/zero velocity */
+                if (!Number.isFinite(g.ball.x) || !Number.isFinite(g.ball.y) || !Number.isFinite(g.ball.vx) || !Number.isFinite(g.ball.vy) || (!g.ball.stuck && g.ball.vx === 0 && g.ball.vy === 0)) {
+                    g.ball.stuck = true
+                    g.ball.vx = 0
+                    g.ball.vy = 0
+                    g.ball.x = g.paddleX
+                    g.ball.y = PADDLE_Y - 16
+                }
                 /* paddle keys */
                 if (keysRef.current.left) g.paddleX -= 8.5 * dtF
                 if (keysRef.current.right) g.paddleX += 8.5 * dtF
@@ -361,6 +369,13 @@ export default function BrickBreaker() {
         if (phaseRef.current === 'playing') { movePaddle(e.clientX); launch() }
         else if (phaseRef.current === 'idle') startGame()
     }
+    /* Click fallback: some browsers/webviews and assistive clicks deliver
+       click without pointerdown — launching must work either way. */
+    const onFrameClick = (e) => {
+        if (e.target.closest('button')) return
+        if (phaseRef.current === 'playing') { movePaddle(e.clientX); launch() }
+        else if (phaseRef.current === 'idle') startGame()
+    }
     const onFramePointerMove = (e) => {
         if (phaseRef.current !== 'playing') return
         if (e.pointerType === 'mouse' || e.buttons > 0) movePaddle(e.clientX)
@@ -415,6 +430,7 @@ export default function BrickBreaker() {
                 aria-label="Brick Breaker game. Move the paddle with mouse, touch, or arrow keys. Click to launch."
                 onPointerDown={onFramePointerDown}
                 onPointerMove={onFramePointerMove}
+                onClick={onFrameClick}
             >
                 <canvas ref={canvasRef} className="game-canvas" aria-hidden="true" />
                 {phase === 'idle' && (
