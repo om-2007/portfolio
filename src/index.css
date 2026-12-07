@@ -1,38 +1,52 @@
+/* ————————————————————————————————
+   Om Karande portfolio — new editorial design system
+   Warm paper, ink, one signal accent. Serif display / sans body / mono labels.
+   ———————————————————————————————— */
 :root {
-    --text: #9ca3af;
-    --text-h: #f3f4f6;
-    --bg: #0a0a0f;
-    --bg-alt: #12121a;
-    --border: #1e1e2a;
-    --accent: #c084fc;
-    --accent-bg: rgba(192, 132, 252, 0.1);
-    --accent-border: rgba(192, 132, 252, 0.3);
-    --card-bg: rgba(18, 18, 26, 0.8);
-    --sans: system-ui, 'Segoe UI', Roboto, sans-serif;
-    --heading: system-ui, 'Segoe UI', Roboto, sans-serif;
-    --mono: ui-monospace, Consolas, monospace;
+    --paper: #f6f1e7;
+    --paper-2: #efe7d6;
+    --paper-card: #fffdf7;
+    --ink: #17150f;
+    --ink-soft: #3d3a33;
+    --muted: #625e55;
+    --line: #ddd3bf;
+    --line-soft: #e6ddcb;
+    --accent: #bc3f12;
+    --accent-bright: #e4572e;
+    --accent-bg: rgba(188, 63, 18, 0.08);
+    --accent-border: rgba(188, 63, 18, 0.38);
+    --dark: #17150f;
+    --dark-2: #221f19;
+    --dark-text: #f6f1e7;
+    --dark-muted: #a79e8d;
 
-    font: 18px/145% var(--sans);
-    letter-spacing: 0.18px;
-    color-scheme: dark;
-    color: var(--text);
-    background: var(--bg);
+    /* legacy token names (chat / robot / feedback / résumé read these) */
+    --text: #5c5850;
+    --text-h: #17150f;
+    --bg: #f6f1e7;
+    --bg-alt: #fffdf7;
+    --border: #ddd3bf;
+    --card-bg: #fffdf7;
+
+    --serif: "Fraunces", "Iowan Old Style", Palatino, Georgia, serif;
+    --sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --heading: "Fraunces", "Iowan Old Style", Palatino, Georgia, serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+
+    --wrap: 1240px;
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+
+    font-family: var(--sans);
+    font-size: 16px;
+    line-height: 1.65;
+    letter-spacing: 0.01em;
+    color-scheme: light;
+    color: var(--ink-soft);
+    background: var(--paper);
     font-synthesis: none;
     text-rendering: optimizeLegibility;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-
-    @media (max-width: 1024px) {
-        font-size: 16px;
-    }
-
-    @media (max-width: 480px) {
-        font-size: 15px;
-    }
-
-    @media (max-width: 360px) {
-        font-size: 14px;
-    }
 }
 
 * {
@@ -41,71 +55,106 @@
     box-sizing: border-box;
 }
 
+html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 88px;
+}
+
 body {
     margin: 0;
     overflow-x: hidden;
+    background: var(--paper);
+    color: var(--ink-soft);
+    font-family: var(--sans);
 }
 
-/* ── Keyboard focus styles ── */
+::selection {
+    background: var(--accent);
+    color: #fff7ee;
+}
+
 :focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 3px;
-}
-
-a:focus-visible,
-button:focus-visible,
-input:focus-visible,
-textarea:focus-visible,
-select:focus-visible,
-[tabindex]:focus-visible {
     outline: 2px solid var(--accent);
     outline-offset: 3px;
     border-radius: 4px;
 }
 
-.cursor-trail-canvas:focus-visible {
-    outline: none;
+h1, h2, h3 {
+    font-family: var(--serif);
+    font-weight: 560;
+    color: var(--ink);
+    letter-spacing: -0.015em;
 }
 
-h1,
-h2,
-h3 {
-    font-family: var(--heading);
-    font-weight: 600;
-    color: var(--text-h);
-}
+h1 { font-size: clamp(3.4rem, 9vw, 7.2rem); line-height: 0.98; }
+h2 { font-size: clamp(2.1rem, 4.6vw, 3.4rem); line-height: 1.05; }
+h3 { font-size: 1.45rem; line-height: 1.2; }
 
-h1 {
-    font-size: clamp(36px, 6vw, 56px);
-    letter-spacing: -1.68px;
-    line-height: 1.15;
-}
+p { line-height: 1.7; }
 
-h2 {
-    font-size: clamp(24px, 4vw, 32px);
-    margin-bottom: clamp(20px, 4vw, 32px);
-    letter-spacing: -0.5px;
-    text-align: center;
-}
-
-h3 {
-    font-size: 20px;
-    margin-bottom: 8px;
-}
-
-p {
-    margin: 0;
-    line-height: 1.6;
-}
+a { color: inherit; }
+img { max-width: 100%; display: block; }
 
 section {
-    padding: clamp(48px, 8vw, 100px) clamp(16px, 4vw, 48px);
-    max-width: 1200px;
-    margin: 0 auto;
     position: relative;
-    z-index: 1;
+    padding-block: clamp(52px, 6.5vw, 84px);
+}
 
-    @media (max-width: 640px) {
-        padding: 36px 16px;
+/* shared layout helpers (used by every section) */
+.wrap {
+    max-width: var(--wrap);
+    margin: 0 auto;
+    padding-inline: clamp(20px, 4.5vw, 56px);
+}
+
+.sec-head {
+    display: grid;
+    grid-template-columns: auto 1fr auto;
+    align-items: end;
+    gap: clamp(16px, 3vw, 40px);
+    padding-top: 18px;
+    border-top: 2px solid var(--ink);
+    margin-bottom: clamp(40px, 5vw, 64px);
+}
+
+.sec-index {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    font-weight: 700;
+    color: var(--accent);
+    padding-bottom: 10px;
+}
+
+.sec-eyebrow {
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+}
+
+.sec-note {
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+    text-align: right;
+    max-width: 230px;
+    padding-bottom: 8px;
+}
+
+@media (max-width: 720px) {
+    .sec-head { grid-template-columns: auto 1fr; }
+    .sec-note { display: none; }
+    html { scroll-padding-top: 72px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
     }
 }

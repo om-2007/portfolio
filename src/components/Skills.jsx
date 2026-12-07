@@ -1,3 +1,5 @@
+import useScrollReveal from '../hooks/useScrollReveal'
+
 const skills = [
     { name: 'TypeScript', level: 88 },
     { name: 'Python', level: 85 },
@@ -9,28 +11,35 @@ const skills = [
     { name: 'Databases', level: 70 },
 ]
 
-import useScrollReveal from '../hooks/useScrollReveal'
-
 export default function Skills() {
     const revealRef = useScrollReveal()
     return (
         <section id="skills" ref={revealRef}>
-            <h2>Skills & Technologies</h2>
-            <div className="skills-grid">
-                {skills.map((skill) => (
-                    <div key={skill.name} className="skill-card">
-                        <div className="skill-info">
-                            <span className="skill-name">{skill.name}</span>
-                            <span className="skill-percent">{skill.level}%</span>
-                        </div>
-                        <div className="skill-bar">
-                            <div
-                                className="skill-fill"
-                                style={{ width: `${skill.level}%` }}
-                            />
-                        </div>
+            <div className="wrap">
+                <div className="sec-head">
+                    <span className="sec-index">04</span>
+                    <div>
+                        <p className="sec-eyebrow">Skills &amp; Technologies</p>
+                        <h2>The working stack</h2>
                     </div>
-                ))}
+                    <p className="sec-note">Levels earned in production, not tutorials.</p>
+                </div>
+                <div className="skills-list">
+                    {skills.map((skill, i) => (
+                        <div key={skill.name} className="skill-row">
+                            <div className="skill-row-head">
+                                <span className="skill-name">
+                                    <span className="skill-idx">{String(i + 1).padStart(2, '0')}</span>
+                                    {skill.name}
+                                </span>
+                                <span className="skill-pct">{skill.level}%</span>
+                            </div>
+                            <div className="skill-track" role="img" aria-label={`${skill.name}: ${skill.level} percent`}>
+                                <div className="skill-fillbar" style={{ width: `${skill.level}%` }} />
+                            </div>
+                        </div>
+                    ))}
+                </div>
             </div>
         </section>
     )

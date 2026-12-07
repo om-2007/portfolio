@@ -1,6 +1,10 @@
 const GROQ_API_KEY = import.meta.env.VITE_GROQ_API_KEY
 const GROQ_API_URL = 'https://api.groq.com/openai/v1/chat/completions'
 
+/* Live AI only works when a key is configured (see .env.example).
+   Without one, Hope answers from local knowledge in fallback.js. */
+export const hasLiveAI = Boolean(GROQ_API_KEY)
+
 const SYSTEM_PROMPT = `Your name is Hope. You are Om's AI assistant on his portfolio website. Be concise, friendly, and helpful (2-4 sentences per response).
 
 ABOUT OM:
@@ -9,6 +13,7 @@ ABOUT OM:
 - Built BlueV2, Blue-Studio, Blue Portal — ecosystem of AI and full-stack projects
 - Final-year BTech CSE (specialization in AI) at PVPIT
 - Full-stack: TypeScript, Python, PyTorch, React/Next.js, Node.js, Tailwind CSS
+- This portfolio has a Games hub (nav -> Games) with nine mini-games Om built: Hope Runner (endless runner), Flappy Hope, Paper Snake, Whack-a-Hope, Brick Breaker, Memory Match, Bullseye Hope (archery), Hope Blaster (arena shooter), and Hope Racer (endless driver)
 
 CONTACT:
 - Email: omnileshkarande@gmail.com
@@ -26,6 +31,10 @@ GUIDELINES:
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms))
 
 export async function streamChat(message, history = [], onChunk) {
+  if (!GROQ_API_KEY) {
+    throw new Error('Missing Groq API key (VITE_GROQ_API_KEY is not set)')
+  }
+
   const messages = [
     { role: 'system', content: SYSTEM_PROMPT },
     ...history.slice(-10),
@@ -49,7 +58,11 @@ export async function streamChat(message, history = [], onChunk) {
 
   if (!res.ok) {
     const err = await res.text()
-    throw new Error(err)
+    throw new Error(`Groq API ${res.status}: ${err}`)
+  }
+
+  if (!res.body) {
+    throw new Error('Groq API returned no response body')
   }
 
   const reader = res.body.getReader()

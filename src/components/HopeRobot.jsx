@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
-import { streamChat } from '../api/groq'
+import { streamChat, hasLiveAI } from '../api/groq'
+import { localReply, streamLocalReply } from '../api/fallback'
 import downloadResume from '../utils/downloadResume'
 
 /* ── Chat logic ── */
@@ -99,7 +100,7 @@ function performPAAction(pa) {
                 downloadResume(el.firstElementChild).catch(() => { })
                 return "Sure thing — I'm generating Om's resume PDF for you now, it should download in a moment. Anything else I can help with?"
             }
-            return "Hmm, I couldn't find the resume to download right now. You can also grab it from the 'Resume' button in the sidebar."
+            return "Hmm, I couldn't find the resume to download right now. You can also grab it from the Résumé button in the hero section at the top of the page."
         }
         case 'open':
             window.open(pa.url, '_blank', 'noopener,noreferrer')
@@ -193,8 +194,8 @@ const ACTION_TO_EXPR = {
 
 /* ── Viewport helper ── */
 
-const ROBOT_W = 160
-const ROBOT_H = 190
+const ROBOT_W = 132
+const ROBOT_H = 154
 
 function clampPosition(x, y, w = ROBOT_W, h = ROBOT_H) {
     const pad = 20
@@ -295,7 +296,6 @@ function RobotSVG({ action, expression, chatting, headAngle }) {
     }
 
     const showBlush = expression === 'happy' || expression === 'excited' || expression === 'love'
-    const closedEyes = expression === 'blink' || expression === 'sleepy'
 
     const headTransform = headAngle
         ? `rotate(${headAngle}, 60, 38)`
@@ -310,19 +310,19 @@ function RobotSVG({ action, expression, chatting, headAngle }) {
         >
             <defs>
                 <linearGradient id="rb" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#3a3a6a" />
-                    <stop offset="100%" stopColor="#2a2a4a" />
+                    <stop offset="0%" stopColor="#2b2721" />
+                    <stop offset="100%" stopColor="#17150f" />
                 </linearGradient>
                 <linearGradient id="rh" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#40407a" />
-                    <stop offset="100%" stopColor="#2e2e54" />
+                    <stop offset="0%" stopColor="#fffdf7" />
+                    <stop offset="100%" stopColor="#f3ead3" />
                 </linearGradient>
                 <linearGradient id="ag" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0%" stopColor="#c084fc" />
-                    <stop offset="100%" stopColor="#6366f1" />
+                    <stop offset="0%" stopColor="#e4572e" />
+                    <stop offset="100%" stopColor="#bc3f12" />
                 </linearGradient>
                 <filter id="rs">
-                    <feDropShadow dx="0" dy="4" stdDeviation="6" floodColor="#000" floodOpacity="0.4" />
+                    <feDropShadow dx="0" dy="2" stdDeviation="3" floodColor="#17150f" floodOpacity="0.16" />
                 </filter>
                 <filter id="gf">
                     <feGaussianBlur stdDeviation="2" result="b" />
@@ -331,62 +331,62 @@ function RobotSVG({ action, expression, chatting, headAngle }) {
             </defs>
 
             {/* Shadow */}
-            <ellipse cx="60" cy="136" rx="30" ry="5" fill="rgba(0,0,0,0.25)" className="robot-shadow" />
+            <ellipse cx="60" cy="136" rx="30" ry="5" fill="rgba(23,21,15,0.18)" className="robot-shadow" />
 
             {/* ── ANTENNA ── */}
             <g className="robot-antenna">
-                <line x1="60" y1="14" x2="60" y2="2" stroke="#8888bb" strokeWidth="2.5" strokeLinecap="round" />
-                <circle cx="60" cy="2" r="5" fill="#ff6b8a" filter="url(#gf)" />
+                <line x1="60" y1="14" x2="60" y2="2" stroke="#17150f" strokeWidth="2.5" strokeLinecap="round" />
+                <circle cx="60" cy="2" r="5" fill="#e4572e" stroke="#17150f" strokeWidth="1.5" />
             </g>
 
             {/* ── ZZZ (sleeping) ── */}
             {is('sleeping') && (
                 <g className="sleeping-bubbles">
-                    <text x="82" y="10" fill="#c084fc" fontSize="10" opacity="0.8" className="zzz-1">z</text>
-                    <text x="90" y="2" fill="#c084fc" fontSize="8" opacity="0.55" className="zzz-2">z</text>
-                    <text x="97" y="-4" fill="#c084fc" fontSize="6" opacity="0.3" className="zzz-3">z</text>
+                    <text x="82" y="10" fill="#e4572e" fontSize="10" opacity="0.8" className="zzz-1">z</text>
+                    <text x="90" y="2" fill="#e4572e" fontSize="8" opacity="0.55" className="zzz-2">z</text>
+                    <text x="97" y="-4" fill="#e4572e" fontSize="6" opacity="0.3" className="zzz-3">z</text>
                 </g>
             )}
 
             {/* ── FOOD (eating) ── */}
             {is('eating') && (
                 <g className="eating-items">
-                    <ellipse cx="48" cy="44" rx="5" ry="3.5" fill="#ff6b8a" className="food-1" />
-                    <ellipse cx="72" cy="44" rx="5" ry="3.5" fill="#4ecdc4" className="food-2" />
+                    <ellipse cx="48" cy="44" rx="5" ry="3.5" fill="#e4572e" className="food-1" />
+                    <ellipse cx="72" cy="44" rx="5" ry="3.5" fill="#17150f" className="food-2" />
                 </g>
             )}
 
             {/* ── BALL (playing) ── */}
             {is('playing') && (
                 <g className="play-ball">
-                    <circle cx="104" cy="112" r="7" fill="#ffd166" className="game-ball" />
-                    <path d="M100,108 Q104,105 108,108" stroke="#fff" strokeWidth="1.2" fill="none" />
+                    <circle cx="104" cy="112" r="7" fill="#fffdf7" stroke="#17150f" strokeWidth="1.5" className="game-ball" />
+                    <path d="M100,108 Q104,105 108,108" stroke="#e4572e" strokeWidth="1.4" fill="none" />
                 </g>
             )}
 
             {/* ── MEDITATION: Lotus pose ── */}
             {is('meditating') && (
                 <g className="meditation-items">
-                    <ellipse cx="60" cy="108" rx="22" ry="8" fill="rgba(192,132,252,0.08)" stroke="rgba(192,132,252,0.15)" strokeWidth="1" />
-                    <text x="60" y="114" textAnchor="middle" fill="#c084fc" fontSize="8" opacity="0.6">~ om ~</text>
+                    <ellipse cx="60" cy="108" rx="22" ry="8" fill="rgba(188,63,18,0.06)" stroke="rgba(23,21,15,0.3)" strokeWidth="1" />
+                    <text x="60" y="114" textAnchor="middle" fill="#bc3f12" fontSize="8" opacity="0.75">~ om ~</text>
                 </g>
             )}
 
             {/* ── VICTORY: sparkles ── */}
             {is('victory') && (
                 <g className="victory-items">
-                    <text x="8" y="40" fill="#ffd166" fontSize="10" className="sparkle-1">✦</text>
-                    <text x="102" y="36" fill="#ff6b8a" fontSize="8" className="sparkle-2">✦</text>
-                    <text x="4" y="70" fill="#4ecdc4" fontSize="7" className="sparkle-3">✦</text>
+                    <text x="8" y="40" fill="#e4572e" fontSize="10" className="sparkle-1">✦</text>
+                    <text x="102" y="36" fill="#e4572e" fontSize="8" className="sparkle-2">✦</text>
+                    <text x="4" y="70" fill="#17150f" fontSize="7" className="sparkle-3">✦</text>
                 </g>
             )}
 
             {/* ── BLOWING: puff hearts/wind ── */}
             {is('blowing') && (
                 <g className="blowing-items">
-                    <text x="104" y="52" fill="#ff6b8a" fontSize="8" className="puff-1">♡</text>
-                    <text x="112" y="44" fill="#ff6b8a" fontSize="6" className="puff-2">♡</text>
-                    <text x="108" y="60" fill="#ff6b8a" fontSize="5" className="puff-3">♡</text>
+                    <text x="104" y="52" fill="#e4572e" fontSize="8" className="puff-1">♡</text>
+                    <text x="112" y="44" fill="#e4572e" fontSize="6" className="puff-2">♡</text>
+                    <text x="108" y="60" fill="#e4572e" fontSize="5" className="puff-3">♡</text>
                 </g>
             )}
 
@@ -394,132 +394,141 @@ function RobotSVG({ action, expression, chatting, headAngle }) {
             <g className="robot-arm left-arm">
                 {is('fishing') ? (
                     <>
-                        <line x1="28" y1="62" x2="8" y2="90" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" />
-                        <line x1="8" y1="90" x2="8" y2="118" stroke="#8888bb" strokeWidth="1.5" strokeLinecap="round" className="fishing-line" />
-                        <circle cx="8" cy="118" r="3" fill="#ff6b8a" className="fishing-bobber" />
+                        <line x1="28" y1="62" x2="8" y2="90" stroke="#17150f" strokeWidth="7" strokeLinecap="round" />
+                        <line x1="8" y1="90" x2="8" y2="118" stroke="#17150f" strokeWidth="1.5" strokeLinecap="round" className="fishing-line" />
+                        <circle cx="8" cy="118" r="3" fill="#e4572e" className="fishing-bobber" />
                     </>
                 ) : is('dancing') ? (
                     <>
-                        <line x1="28" y1="58" x2="2" y2="35" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" className="dance-arm" />
-                        <circle cx="2" cy="35" r="5" fill="#c084fc" opacity="0.6" className="dance-sparkle" />
+                        <line x1="28" y1="58" x2="2" y2="35" stroke="#17150f" strokeWidth="7" strokeLinecap="round" className="dance-arm" />
+                        <circle cx="2" cy="35" r="5" fill="#e4572e" opacity="0.6" className="dance-sparkle" />
                     </>
                 ) : is('waving') ? (
                     <>
-                        <line x1="28" y1="58" x2="6" y2="40" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" className="wave-arm" />
-                        <circle cx="6" cy="40" r="5" fill="#c084fc" opacity="0.4" />
+                        <line x1="28" y1="58" x2="6" y2="40" stroke="#17150f" strokeWidth="7" strokeLinecap="round" className="wave-arm" />
+                        <circle cx="6" cy="40" r="5" fill="#e4572e" opacity="0.4" />
                     </>
                 ) : is('thinking') ? (
                     <>
-                        <line x1="28" y1="58" x2="14" y2="48" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" />
-                        <circle cx="14" cy="48" r="4" fill="#8888bb" />
+                        <line x1="28" y1="58" x2="14" y2="48" stroke="#17150f" strokeWidth="7" strokeLinecap="round" />
+                        <circle cx="14" cy="48" r="4" fill="#17150f" />
                     </>
                 ) : is('sleeping') ? (
-                    <line x1="28" y1="60" x2="10" y2="78" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" />
+                    <line x1="28" y1="60" x2="10" y2="78" stroke="#17150f" strokeWidth="7" strokeLinecap="round" />
                 ) : is('jumping') ? (
-                    <line x1="28" y1="58" x2="8" y2="36" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" className="jump-arm" />
+                    <line x1="28" y1="58" x2="8" y2="36" stroke="#17150f" strokeWidth="7" strokeLinecap="round" className="jump-arm" />
                 ) : is('eating') ? (
-                    <line x1="28" y1="58" x2="42" y2="44" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" className="eat-arm" />
+                    <line x1="28" y1="58" x2="42" y2="44" stroke="#17150f" strokeWidth="7" strokeLinecap="round" className="eat-arm" />
                 ) : is('stretching') ? (
-                    <line x1="28" y1="58" x2="14" y2="18" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" className="stretch-arm" />
+                    <line x1="28" y1="58" x2="14" y2="18" stroke="#17150f" strokeWidth="7" strokeLinecap="round" className="stretch-arm" />
                 ) : is('playing') ? (
-                    <line x1="28" y1="58" x2="6" y2="44" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" className="play-arm" />
+                    <line x1="28" y1="58" x2="6" y2="44" stroke="#17150f" strokeWidth="7" strokeLinecap="round" className="play-arm" />
                 ) : is('meditating') ? (
-                    <line x1="28" y1="58" x2="34" y2="86" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" />
+                    <line x1="28" y1="58" x2="34" y2="86" stroke="#17150f" strokeWidth="7" strokeLinecap="round" />
                 ) : is('victory') ? (
-                    <line x1="28" y1="58" x2="6" y2="20" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" className="victory-arm" />
+                    <line x1="28" y1="58" x2="6" y2="20" stroke="#17150f" strokeWidth="7" strokeLinecap="round" className="victory-arm" />
                 ) : is('blowing') ? (
-                    <line x1="28" y1="58" x2="82" y2="52" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" className="blow-arm" />
+                    <line x1="28" y1="58" x2="82" y2="52" stroke="#17150f" strokeWidth="7" strokeLinecap="round" className="blow-arm" />
                 ) : (
-                    <line x1="28" y1="60" x2="8" y2="75" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" />
+                    <line x1="28" y1="60" x2="8" y2="75" stroke="#17150f" strokeWidth="7" strokeLinecap="round" />
                 )}
             </g>
 
             {/* ── RIGHT ARM ── */}
             <g className="robot-arm right-arm">
                 {is('fishing') ? (
-                    <line x1="92" y1="62" x2="112" y2="78" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" />
+                    <line x1="92" y1="62" x2="112" y2="78" stroke="#17150f" strokeWidth="7" strokeLinecap="round" />
                 ) : is('dancing') ? (
                     <>
-                        <line x1="92" y1="58" x2="118" y2="35" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" className="dance-arm" />
-                        <circle cx="118" cy="35" r="5" fill="#6366f1" opacity="0.6" className="dance-sparkle" />
+                        <line x1="92" y1="58" x2="118" y2="35" stroke="#17150f" strokeWidth="7" strokeLinecap="round" className="dance-arm" />
+                        <circle cx="118" cy="35" r="5" fill="#bc3f12" opacity="0.6" className="dance-sparkle" />
                     </>
                 ) : is('waving') ? (
-                    <line x1="92" y1="58" x2="112" y2="60" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" />
+                    <line x1="92" y1="58" x2="112" y2="60" stroke="#17150f" strokeWidth="7" strokeLinecap="round" />
                 ) : is('thinking') ? (
-                    <line x1="92" y1="58" x2="110" y2="75" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" />
+                    <line x1="92" y1="58" x2="110" y2="75" stroke="#17150f" strokeWidth="7" strokeLinecap="round" />
                 ) : is('sleeping') ? (
-                    <line x1="92" y1="60" x2="110" y2="78" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" />
+                    <line x1="92" y1="60" x2="110" y2="78" stroke="#17150f" strokeWidth="7" strokeLinecap="round" />
                 ) : is('jumping') ? (
-                    <line x1="92" y1="58" x2="112" y2="36" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" className="jump-arm" />
+                    <line x1="92" y1="58" x2="112" y2="36" stroke="#17150f" strokeWidth="7" strokeLinecap="round" className="jump-arm" />
                 ) : is('eating') ? (
-                    <line x1="92" y1="58" x2="78" y2="44" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" className="eat-arm" />
+                    <line x1="92" y1="58" x2="78" y2="44" stroke="#17150f" strokeWidth="7" strokeLinecap="round" className="eat-arm" />
                 ) : is('stretching') ? (
-                    <line x1="92" y1="58" x2="106" y2="18" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" className="stretch-arm" />
+                    <line x1="92" y1="58" x2="106" y2="18" stroke="#17150f" strokeWidth="7" strokeLinecap="round" className="stretch-arm" />
                 ) : is('playing') ? (
-                    <line x1="92" y1="58" x2="114" y2="50" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" className="play-arm" />
+                    <line x1="92" y1="58" x2="114" y2="50" stroke="#17150f" strokeWidth="7" strokeLinecap="round" className="play-arm" />
                 ) : is('meditating') ? (
-                    <line x1="92" y1="58" x2="86" y2="86" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" />
+                    <line x1="92" y1="58" x2="86" y2="86" stroke="#17150f" strokeWidth="7" strokeLinecap="round" />
                 ) : is('victory') ? (
-                    <line x1="92" y1="58" x2="114" y2="20" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" className="victory-arm" />
+                    <line x1="92" y1="58" x2="114" y2="20" stroke="#17150f" strokeWidth="7" strokeLinecap="round" className="victory-arm" />
                 ) : is('blowing') ? (
-                    <line x1="92" y1="58" x2="112" y2="50" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" />
+                    <line x1="92" y1="58" x2="112" y2="50" stroke="#17150f" strokeWidth="7" strokeLinecap="round" />
                 ) : (
-                    <line x1="92" y1="60" x2="112" y2="75" stroke="#3a3a6a" strokeWidth="7" strokeLinecap="round" />
+                    <line x1="92" y1="60" x2="112" y2="75" stroke="#17150f" strokeWidth="7" strokeLinecap="round" />
                 )}
             </g>
 
             {/* ── BODY ── */}
             <g className="robot-body">
-                <rect x="32" y="56" width="56" height="44" rx="8" fill="url(#rb)" stroke="#5555aa" strokeWidth="1.5" filter="url(#rs)" />
-                <rect x="42" y="62" width="36" height="22" rx="4" fill="rgba(192,132,252,0.08)" stroke="rgba(192,132,252,0.15)" strokeWidth="1" />
-                <circle cx="60" cy="73" r="5" fill="url(#ag)" className="robot-heart" />
+                <rect x="32" y="56" width="56" height="44" rx="8" fill="url(#rb)" stroke="#17150f" strokeWidth="2" filter="url(#rs)" />
+                {/* shirt + jacket lapels */}
+                <polygon points="48,56 72,56 60,80" fill="#fffdf7" />
+                <polygon points="32,56 48,56 60,80 44,88 32,76" fill="#221f19" stroke="#17150f" strokeWidth="1" strokeLinejoin="round" />
+                <polygon points="88,56 72,56 60,80 76,88 88,76" fill="#221f19" stroke="#17150f" strokeWidth="1" strokeLinejoin="round" />
+                {/* pocket square */}
+                <polygon points="41,81 49,81 45,73" fill="#f6f1e7" />
+                {/* tie */}
+                <polygon points="55,58 65,58 63,67 57,67" fill="#bc3f12" stroke="#17150f" stroke-width="1" strokeLinejoin="round" />
+                <polygon points="57,67 63,67 65,86 60,92 55,86" fill="#e4572e" stroke="#17150f" stroke-width="1" stroke-linejoin="round" />
+                <circle cx="60" cy="73" r="5" fill="#f6f1e7" stroke="#17150f" strokeWidth="1" className="robot-heart" />
                 <path d="M58,71.5 Q60,69 62,71.5 Q64,74 60,76.5 Q56,74 58,71.5Z" fill="#fff" opacity="0.8" />
-                <circle cx="46" cy="62" r="2.5" fill="#ff6b8a" opacity="0.7" />
-                <circle cx="74" cy="62" r="2.5" fill="#4ecdc4" opacity="0.7" />
+                <circle cx="46" cy="62" r="2.5" fill="#e4572e" opacity="0.7" />
+                <circle cx="74" cy="62" r="2.5" fill="#f6f1e7" opacity="0.7" />
             </g>
 
             {/* ── HEAD with mouse-tracking angle ── */}
             <g className="robot-head" transform={headTransform}>
-                <rect x="26" y="14" width="68" height="48" rx="14" fill="url(#rh)" stroke="#5555aa" strokeWidth="1.5" filter="url(#rs)" />
-                <rect x="32" y="22" width="56" height="32" rx="8" fill="rgba(0,0,0,0.2)" />
+                <rect x="26" y="14" width="68" height="48" rx="14" fill="url(#rh)" stroke="#17150f" strokeWidth="2" filter="url(#rs)" />
+                <path d="M26,30 Q60,4 94,30 L94,22 Q60,12 26,22 Z" fill="#17150f" />
+                <rect x="32" y="22" width="56" height="32" rx="8" fill="#17150f" />
+                {/* folded page corner */}
+                <path d="M82,62 L94,50 L94,62 Z" fill="#efe7d6" stroke="#17150f" strokeWidth="1.5" strokeLinejoin="round" />
 
                 {/* Eyes */}
                 <g className="robot-eyes">
-                    <path d={eyeShape('l')} stroke="#e8e8ff" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-                    <path d={eyeShape('r')} stroke="#e8e8ff" strokeWidth="2.5" strokeLinecap="round" fill="none" />
-                    {!closedEyes && (
-                        <>
-                            <circle cx={expression === 'happy' ? 48 : 49} cy={expression === 'happy' ? 27 : 29} r="2" fill="#c084fc" />
-                            <circle cx={expression === 'happy' ? 72 : 71} cy={expression === 'happy' ? 27 : 29} r="2" fill="#c084fc" />
-                        </>
-                    )}
+                    <g transform="translate(60,37)">
+                        <path d="M-16,-8 L-6,-10" stroke="#f6f1e7" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+                        <path d="M6,-10 L16,-8" stroke="#f6f1e7" strokeWidth="2.2" strokeLinecap="round" fill="none" />
+                        <path d={eyeShape('l')} stroke="#f6f1e7" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+                        <path d={eyeShape('r')} stroke="#f6f1e7" strokeWidth="2.5" strokeLinecap="round" fill="none" />
+                    </g>
                 </g>
 
                 {/* Mouth */}
-                <path d={mouthPath()} stroke="#e8e8ff" strokeWidth="2" strokeLinecap="round" fill="none" className="robot-mouth" />
+                <g transform="translate(60,37)"><path d={mouthPath()} stroke="#f6f1e7" strokeWidth="2" strokeLinecap="round" fill="none" className="robot-mouth" /></g>
 
                 {/* Blush */}
                 {showBlush && (
                     <>
-                        <ellipse cx="39" cy="41" rx="5" ry="3" fill="#ff6b8a" opacity="0.25" className="robot-blush" />
-                        <ellipse cx="81" cy="41" rx="5" ry="3" fill="#ff6b8a" opacity="0.25" className="robot-blush" />
+                        <ellipse cx="39" cy="41" rx="5" ry="3" fill="#e4572e" opacity="0.25" className="robot-blush" />
+                        <ellipse cx="81" cy="41" rx="5" ry="3" fill="#e4572e" opacity="0.25" className="robot-blush" />
                     </>
                 )}
 
                 {/* Love hearts */}
                 {expression === 'love' && (
                     <g className="love-hearts">
-                        <text x="18" y="20" fill="#ff6b8a" fontSize="8" opacity="0.7">♡</text>
-                        <text x="96" y="16" fill="#ff6b8a" fontSize="6" opacity="0.5">♡</text>
+                        <text x="18" y="20" fill="#e4572e" fontSize="8" opacity="0.7">♡</text>
+                        <text x="96" y="16" fill="#e4572e" fontSize="6" opacity="0.5">♡</text>
                     </g>
                 )}
 
                 {/* Thinking bubbles */}
                 {is('thinking') && (
                     <g className="thinking-bubbles">
-                        <circle cx="88" cy="20" r="3" fill="#c084fc" opacity="0.6" />
-                        <circle cx="96" cy="14" r="5" fill="#c084fc" opacity="0.5" />
-                        <circle cx="106" cy="6" r="8" fill="#c084fc" opacity="0.3" />
+                        <circle cx="88" cy="20" r="3" fill="#e4572e" opacity="0.6" />
+                        <circle cx="96" cy="14" r="5" fill="#e4572e" opacity="0.5" />
+                        <circle cx="106" cy="6" r="8" fill="#e4572e" opacity="0.3" />
                     </g>
                 )}
             </g>
@@ -528,23 +537,23 @@ function RobotSVG({ action, expression, chatting, headAngle }) {
             <g className="robot-leg left-leg">
                 {is('sleeping') ? (
                     <>
-                        <line x1="42" y1="98" x2="34" y2="120" stroke="#3a3a6a" strokeWidth="8" strokeLinecap="round" />
-                        <rect x="26" y="118" width="16" height="8" rx="4" fill="#3a3a6a" stroke="#5555aa" strokeWidth="1" />
+                        <line x1="42" y1="98" x2="34" y2="120" stroke="#17150f" strokeWidth="8" strokeLinecap="round" />
+                        <rect x="26" y="118" width="16" height="8" rx="4" fill="#17150f" stroke="#17150f" strokeWidth="1" />
                     </>
                 ) : is('jumping') ? (
                     <>
-                        <line x1="42" y1="98" x2="32" y2="112" stroke="#3a3a6a" strokeWidth="8" strokeLinecap="round" className="jump-leg" />
-                        <rect x="24" y="110" width="16" height="8" rx="4" fill="#3a3a6a" stroke="#5555aa" strokeWidth="1" />
+                        <line x1="42" y1="98" x2="32" y2="112" stroke="#17150f" strokeWidth="8" strokeLinecap="round" className="jump-leg" />
+                        <rect x="24" y="110" width="16" height="8" rx="4" fill="#17150f" stroke="#17150f" strokeWidth="1" />
                     </>
                 ) : is('meditating') ? (
                     <>
-                        <line x1="42" y1="98" x2="30" y2="106" stroke="#3a3a6a" strokeWidth="8" strokeLinecap="round" />
-                        <rect x="22" y="104" width="16" height="8" rx="4" fill="#3a3a6a" stroke="#5555aa" strokeWidth="1" />
+                        <line x1="42" y1="98" x2="30" y2="106" stroke="#17150f" strokeWidth="8" strokeLinecap="round" />
+                        <rect x="22" y="104" width="16" height="8" rx="4" fill="#17150f" stroke="#17150f" strokeWidth="1" />
                     </>
                 ) : (
                     <>
-                        <line x1="42" y1="98" x2="36" y2="122" stroke="#3a3a6a" strokeWidth="8" strokeLinecap="round" />
-                        <rect x="28" y="120" width="16" height="8" rx="4" fill="#3a3a6a" stroke="#5555aa" strokeWidth="1" />
+                        <line x1="42" y1="98" x2="36" y2="122" stroke="#17150f" strokeWidth="8" strokeLinecap="round" />
+                        <rect x="28" y="120" width="16" height="8" rx="4" fill="#17150f" stroke="#17150f" strokeWidth="1" />
                     </>
                 )}
             </g>
@@ -553,23 +562,23 @@ function RobotSVG({ action, expression, chatting, headAngle }) {
             <g className="robot-leg right-leg">
                 {is('sleeping') ? (
                     <>
-                        <line x1="78" y1="98" x2="86" y2="120" stroke="#3a3a6a" strokeWidth="8" strokeLinecap="round" />
-                        <rect x="78" y="118" width="16" height="8" rx="4" fill="#3a3a6a" stroke="#5555aa" strokeWidth="1" />
+                        <line x1="78" y1="98" x2="86" y2="120" stroke="#17150f" strokeWidth="8" strokeLinecap="round" />
+                        <rect x="78" y="118" width="16" height="8" rx="4" fill="#17150f" stroke="#17150f" strokeWidth="1" />
                     </>
                 ) : is('jumping') ? (
                     <>
-                        <line x1="78" y1="98" x2="88" y2="112" stroke="#3a3a6a" strokeWidth="8" strokeLinecap="round" className="jump-leg" />
-                        <rect x="80" y="110" width="16" height="8" rx="4" fill="#3a3a6a" stroke="#5555aa" strokeWidth="1" />
+                        <line x1="78" y1="98" x2="88" y2="112" stroke="#17150f" strokeWidth="8" strokeLinecap="round" className="jump-leg" />
+                        <rect x="80" y="110" width="16" height="8" rx="4" fill="#17150f" stroke="#17150f" strokeWidth="1" />
                     </>
                 ) : is('meditating') ? (
                     <>
-                        <line x1="78" y1="98" x2="90" y2="106" stroke="#3a3a6a" strokeWidth="8" strokeLinecap="round" />
-                        <rect x="82" y="104" width="16" height="8" rx="4" fill="#3a3a6a" stroke="#5555aa" strokeWidth="1" />
+                        <line x1="78" y1="98" x2="90" y2="106" stroke="#17150f" strokeWidth="8" strokeLinecap="round" />
+                        <rect x="82" y="104" width="16" height="8" rx="4" fill="#17150f" stroke="#17150f" strokeWidth="1" />
                     </>
                 ) : (
                     <>
-                        <line x1="78" y1="98" x2="84" y2="122" stroke="#3a3a6a" strokeWidth="8" strokeLinecap="round" />
-                        <rect x="76" y="120" width="16" height="8" rx="4" fill="#3a3a6a" stroke="#5555aa" strokeWidth="1" />
+                        <line x1="78" y1="98" x2="84" y2="122" stroke="#17150f" strokeWidth="8" strokeLinecap="round" />
+                        <rect x="76" y="120" width="16" height="8" rx="4" fill="#17150f" stroke="#17150f" strokeWidth="1" />
                     </>
                 )}
             </g>
@@ -577,8 +586,8 @@ function RobotSVG({ action, expression, chatting, headAngle }) {
             {/* Fishing rod extra */}
             {is('fishing') && (
                 <g className="fishing-rod">
-                    <line x1="28" y1="62" x2="-4" y2="20" stroke="#a08860" strokeWidth="2" strokeLinecap="round" />
-                    <line x1="-4" y1="20" x2="8" y2="90" stroke="#8888bb" strokeWidth="1" strokeLinecap="round" opacity="0.5" />
+                    <line x1="28" y1="62" x2="-4" y2="20" stroke="#17150f" strokeWidth="2.5" strokeLinecap="round" />
+                    <line x1="-4" y1="20" x2="8" y2="90" stroke="#17150f" strokeWidth="1" strokeLinecap="round" opacity="0.5" />
                 </g>
             )}
         </svg>
@@ -602,6 +611,8 @@ export default function HopeRobot() {
     const [showLead, setShowLead] = useState(false)
     const [leadEmail, setLeadEmail] = useState('')
     const [leadDone, setLeadDone] = useState(false)
+    const [showScrollBtn, setShowScrollBtn] = useState(false)
+    const messagesRef = useRef(null)
 
     /* ── Robot state ── */
     /* ── Robot state ── */
@@ -802,13 +813,31 @@ export default function HopeRobot() {
         }
 
         try {
-            const full = await streamChat(text, history, (chunk) => {
-                setStreamingText(chunk)
-            })
+            const onChunk = (chunk) => setStreamingText(chunk)
+            let full = null
+
+            /* Local actions that need no AI: resume download + copy email */
+            const pa = detectPAAction(text)
+            if (pa && (pa.type === 'resume' || pa.type === 'copy-email')) {
+                full = await streamLocalReply(performPAAction(pa), onChunk)
+            } else if (hasLiveAI) {
+                try {
+                    full = await streamChat(text, history, onChunk)
+                } catch (liveErr) {
+                    console.error('Hope live AI failed — falling back to local knowledge:', liveErr)
+                }
+            }
+
+            /* No key configured (or live call failed): answer from built-in knowledge */
+            if (!full) {
+                full = await streamLocalReply(localReply(text), onChunk)
+            }
+
             setMessages((prev) => [...prev, { role: 'assistant', text: full }])
             setStreamingText('')
             setFollowUps(getSuggestionsFromResponse(full))
         } catch (err) {
+            console.error('Hope chat error:', err)
             setMessages((prev) => [...prev, { role: 'assistant', text: 'Sorry, I ran into an issue. Try again in a moment.' }])
             setFollowUps(followUpMap.default)
         }
@@ -916,12 +945,26 @@ export default function HopeRobot() {
             {/* ── Chat window ── */}
             <div className={`chat-window ${open ? 'visible' : ''}`}>
                 <div className="chat-header">
-                    <span className="chat-header-title">
-                        <span className="chat-header-robot">🤖</span> Hope
-                    </span>
-                    <span className="chat-header-sub">AI assistant — ask me anything</span>
+                    <div className="chat-header-avatar">
+                        <svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true">
+                            <rect x="2.5" y="5" width="19" height="15" rx="5" fill="#f6f1e7" stroke="#17150f" strokeWidth="1.4" />
+                            <rect x="6" y="8.5" width="12" height="8" rx="3" fill="#17150f" />
+                            <circle cx="9.5" cy="12" r="1.1" fill="#e4572e" />
+                            <circle cx="14.5" cy="12" r="1.1" fill="#e4572e" />
+                            <line x1="12" y1="5" x2="12" y2="3.6" stroke="#17150f" strokeWidth="1.4" strokeLinecap="round" />
+                            <circle cx="12" cy="2.2" r="1.6" fill="#e4572e" stroke="#17150f" strokeWidth="1" />
+                        </svg>
+                        <span className="chat-header-status" />
+                    </div>
+                    <div className="chat-header-info">
+                        <span className="chat-header-title">
+                            Hope
+                            <span className="chat-header-badge">AI</span>
+                        </span>
+                        <span className="chat-header-sub">Online — ask me anything</span>
+                    </div>
                     <button className="chat-header-close" onClick={() => setOpen(false)} aria-label="Close chat">
-                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                             <line x1="18" y1="6" x2="6" y2="18" />
                             <line x1="6" y1="6" x2="18" y2="18" />
                         </svg>
@@ -941,8 +984,10 @@ export default function HopeRobot() {
                         </div>
                     )}
                     {loading && !streamingText && (
-                        <div className="chat-msg assistant">
-                            <span className="chat-dot-pulse" />
+                        <div className="chat-typing">
+                            <span className="chat-typing-dot" />
+                            <span className="chat-typing-dot" />
+                            <span className="chat-typing-dot" />
                         </div>
                     )}
 
@@ -970,11 +1015,15 @@ export default function HopeRobot() {
                 )}
 
                 <div className="chat-input-bar">
-                    <input
+                    <textarea
                         ref={inputRef}
-                        type="text"
                         value={input}
-                        onChange={(e) => setInput(e.target.value)}
+                        onChange={(e) => {
+                            setInput(e.target.value)
+                            // Auto-resize
+                            e.target.style.height = 'auto'
+                            e.target.style.height = Math.min(e.target.scrollHeight, 120) + 'px'
+                        }}
                         onKeyDown={(e) => {
                             if (e.key === 'Enter' && !e.shiftKey) {
                                 e.preventDefault()
@@ -983,9 +1032,15 @@ export default function HopeRobot() {
                         }}
                         placeholder="Ask anything..."
                         disabled={loading}
+                        rows={1}
                     />
-                    <button className="chat-send" onClick={() => send(input)} disabled={loading || !input.trim()}>
-                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                    <button
+                        className={`chat-send ${input.trim() ? 'active' : ''}`}
+                        onClick={() => send(input)}
+                        disabled={loading || !input.trim()}
+                        aria-label="Send message"
+                    >
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
                             <line x1="22" y1="2" x2="11" y2="13" />
                             <polygon points="22 2 15 22 11 13 2 9 22 2" />
                         </svg>
