@@ -939,3 +939,69 @@
     margin: 0 auto;
 }
 .game-shell.fs-fallback .mem-wrap { flex: 1; overflow-y: auto; }
+
+/* ————— navbar "More" dropdown ————— */
+.nav-more { position: relative; }
+.nav-more-btn {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    background: none;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    padding: 7px 11px;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: background-color 0.2s, color 0.2s;
+}
+.nav-more-btn:hover { background: var(--paper-2); }
+.nav-more-btn.active { background: var(--ink); color: var(--paper); }
+.nav-more-btn .chev { font-size: 0.68rem; transition: transform 0.2s var(--ease); }
+.nav-more-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
+.nav-dropdown {
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 214px;
+    background: var(--paper-card);
+    border: 1.5px solid var(--ink);
+    border-radius: 14px;
+    box-shadow: 6px 6px 0 var(--paper-2);
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    z-index: 130;
+    animation: nav-drop 0.18s var(--ease);
+}
+@keyframes nav-drop {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.nav-dropdown a {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 24px;
+    padding: 10px 12px;
+    border-radius: 9px;
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    text-decoration: none;
+    transition: background-color 0.15s, color 0.15s;
+}
+.nav-dropdown a i { font-style: normal; color: var(--accent); font-size: 0.68rem; }
+.nav-dropdown a:hover { background: var(--paper-2); color: var(--ink); }
+.nav-dropdown a.active { background: var(--ink); color: var(--paper); }
+.nav-dropdown a.active i { color: var(--accent-bright); }
+@media (max-width: 920px) {
+    .nav-more { display: none; }
+}

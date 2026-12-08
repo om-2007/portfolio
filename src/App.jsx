@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react'
+import { useState, useCallback, useEffect, useRef } from 'react'
 import Hero from './components/Hero'
 import CurrentFocus from './components/CurrentFocus'
 import About from './components/About'
@@ -27,6 +27,8 @@ function App() {
     const [activeSection, setActiveSection] = useState('hero')
     const [scrolled, setScrolled] = useState(false)
     const [progress, setProgress] = useState(0)
+    const [moreOpen, setMoreOpen] = useState(false)
+    const moreRef = useRef(null)
 
     const toggleMobile = useCallback(() => setMobileOpen(prev => !prev), [])
     const closeMobile = useCallback(() => setMobileOpen(false), [])
@@ -60,10 +62,24 @@ function App() {
     }, [mobileOpen])
 
     useEffect(() => {
-        const onKey = (e) => { if (e.key === 'Escape') closeMobile() }
+        const onKey = (e) => {
+            if (e.key === 'Escape') { closeMobile(); setMoreOpen(false) }
+        }
         window.addEventListener('keydown', onKey)
         return () => window.removeEventListener('keydown', onKey)
     }, [closeMobile])
+
+    /* close the "More" dropdown on outside click or navigation */
+    useEffect(() => {
+        if (!moreOpen) return
+        const onDown = (e) => {
+            if (moreRef.current && !moreRef.current.contains(e.target)) setMoreOpen(false)
+        }
+        document.addEventListener('pointerdown', onDown)
+        return () => document.removeEventListener('pointerdown', onDown)
+    }, [moreOpen])
+
+    useEffect(() => { setMoreOpen(false) }, [route])
 
     /* scroll-spy for the homepage sections */
     useEffect(() => {
@@ -115,6 +131,9 @@ function App() {
         { href: '#/games', label: 'Games', index: '06', key: 'games' },
         { href: '#contact', label: 'Contact', index: '07', key: 'contact' },
     ]
+    const primaryLinks = navLinks.filter((l) => ['about', 'projects', 'games', 'contact'].includes(l.key))
+    const moreLinks = navLinks.filter((l) => ['focus', 'experience', 'skills'].includes(l.key))
+    const moreActive = moreLinks.some((l) => l.key === activeKey)
 
     return (
         <>
@@ -126,7 +145,7 @@ function App() {
                         <span className="brand-word">Om Karande<small>Web Developer</small></span>
                     </a>
                     <nav className="main-nav" aria-label="Primary">
-                        {navLinks.map(l => (
+                        {primaryLinks.map(l => (
                             <a
                                 key={l.href}
                                 href={l.href}
@@ -136,6 +155,34 @@ function App() {
                                 <i>{l.index}</i>{l.label}
                             </a>
                         ))}
+                        <div className="nav-more" ref={moreRef}>
+                            <button
+                                type="button"
+                                className={`nav-more-btn${moreActive ? ' active' : ''}`}
+                                aria-haspopup="menu"
+                                aria-expanded={moreOpen}
+                                aria-current={moreActive ? 'true' : undefined}
+                                onClick={() => setMoreOpen((open) => !open)}
+                            >
+                                More <span className="chev" aria-hidden="true">▾</span>
+                            </button>
+                            {moreOpen && (
+                                <div className="nav-dropdown" role="menu">
+                                    {moreLinks.map(l => (
+                                        <a
+                                            key={l.href}
+                                            href={l.href}
+                                            role="menuitem"
+                                            className={activeKey === l.key ? 'active' : undefined}
+                                            aria-current={activeKey === l.key ? 'true' : undefined}
+                                            onClick={() => setMoreOpen(false)}
+                                        >
+                                            <span>{l.label}</span><i>{l.index}</i>
+                                        </a>
+                                    ))}
+                                </div>
+                            )}
+                        </div>
                     </nav>
                     <a className="nav-status" href="#contact"><span className="dot" aria-hidden="true" />Available for work</a>
                     <button
