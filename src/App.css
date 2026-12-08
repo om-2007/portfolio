@@ -961,6 +961,8 @@
 }
 .nav-more-btn:hover { background: var(--paper-2); }
 .nav-more-btn.active { background: var(--ink); color: var(--paper); }
+.nav-more-index { font-style: normal; color: var(--accent); font-size: 0.66rem; }
+.nav-more-btn.active .nav-more-index { color: var(--accent-bright); }
 .nav-more-btn .chev { font-size: 0.68rem; transition: transform 0.2s var(--ease); }
 .nav-more-btn[aria-expanded="true"] .chev { transform: rotate(180deg); }
 .nav-dropdown {

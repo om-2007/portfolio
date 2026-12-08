@@ -131,9 +131,25 @@ function App() {
         { href: '#/games', label: 'Games', index: '06', key: 'games' },
         { href: '#contact', label: 'Contact', index: '07', key: 'contact' },
     ]
-    const primaryLinks = navLinks.filter((l) => ['about', 'projects', 'games', 'contact'].includes(l.key))
+    /* Desktop order follows the section numbers (01–07) on the page, so the
+       visible sequence never jumps: About (01) → More (02–04) → Projects (05)
+       · Games (06) · Contact (07). The mobile menu lists all seven in order. */
+    const beforeMoreLinks = navLinks.filter((l) => ['about'].includes(l.key))
+    const afterMoreLinks = navLinks.filter((l) => ['projects', 'games', 'contact'].includes(l.key))
     const moreLinks = navLinks.filter((l) => ['focus', 'experience', 'skills'].includes(l.key))
+    const moreRange = `${moreLinks[0].index}–${moreLinks[moreLinks.length - 1].index}`
     const moreActive = moreLinks.some((l) => l.key === activeKey)
+
+    const renderNavLink = (l) => (
+        <a
+            key={l.href}
+            href={l.href}
+            className={activeKey === l.key ? 'active' : undefined}
+            aria-current={activeKey === l.key ? 'true' : undefined}
+        >
+            <i>{l.index}</i>{l.label}
+        </a>
+    )
 
     return (
         <>
@@ -145,16 +161,7 @@ function App() {
                         <span className="brand-word">Om Karande<small>Web Developer</small></span>
                     </a>
                     <nav className="main-nav" aria-label="Primary">
-                        {primaryLinks.map(l => (
-                            <a
-                                key={l.href}
-                                href={l.href}
-                                className={activeKey === l.key ? 'active' : undefined}
-                                aria-current={activeKey === l.key ? 'true' : undefined}
-                            >
-                                <i>{l.index}</i>{l.label}
-                            </a>
-                        ))}
+                        {beforeMoreLinks.map(renderNavLink)}
                         <div className="nav-more" ref={moreRef}>
                             <button
                                 type="button"
@@ -162,9 +169,10 @@ function App() {
                                 aria-haspopup="menu"
                                 aria-expanded={moreOpen}
                                 aria-current={moreActive ? 'true' : undefined}
+                                aria-label={`More sections: ${moreLinks.map((l) => l.label).join(', ')}`}
                                 onClick={() => setMoreOpen((open) => !open)}
                             >
-                                More <span className="chev" aria-hidden="true">▾</span>
+                                <i className="nav-more-index" aria-hidden="true">{moreRange}</i>More <span className="chev" aria-hidden="true">▾</span>
                             </button>
                             {moreOpen && (
                                 <div className="nav-dropdown" role="menu">
@@ -183,6 +191,7 @@ function App() {
                                 </div>
                             )}
                         </div>
+                        {afterMoreLinks.map(renderNavLink)}
                     </nav>
                     <a className="nav-status" href="#contact"><span className="dot" aria-hidden="true" />Available for work</a>
                     <button
